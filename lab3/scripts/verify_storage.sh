@@ -22,7 +22,7 @@ for s in temp-01 hum-01 light-01 cam-01; do
   n=$(aws dynamodb query --table-name "$TABLE" --select COUNT \
         --key-condition-expression 'sensor_id = :s AND measured_at BETWEEN :a AND :b' \
         --expression-attribute-values "{\":s\":{\"S\":\"$s\"},\":a\":{\"S\":\"$FROM\"},\":b\":{\"S\":\"$TO\"}}" \
-        --query Count --output text)
+        --query Count --output text | tr -s '\t\n' '\n\n' | awk '{n+=$1} END{print n}')  # Query віддає сторінками по 1 МБ
   echo "$s: $n записів за $FROM .. $TO (один Query за ключем, без сканування таблиці)"
 done
 echo
@@ -41,6 +41,5 @@ echo "термін дії: $(echo "$IMG" | grep -o 'X-Amz-Expires=[0-9]*')"
 echo
 echo "## GET за підписаним URL"
 curl -s -o /tmp/cam.png -w 'HTTP %{http_code}, %{content_type}, %{size_download} байт\n' "$IMG"
-file /tmp/cam.png 2>/dev/null || true
 echo "## GET того самого об'єкта без підпису (бакет приватний)"
 curl -s -o /dev/null -w 'HTTP %{http_code}\n' "${IMG%%\?*}"
