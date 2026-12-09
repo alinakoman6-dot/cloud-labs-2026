@@ -8,4 +8,10 @@ SENSOR=${1:-temp-01}; LIMIT=${2:-5}; SOURCE=${3:-rds}; MIN=${4:-60}
 FROM=$(date -u -d "-${MIN} minutes" +%Y-%m-%dT%H:%M:%SZ); TO=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 Q="sensors/$SENSOR/history?from=$FROM&to=$TO&limit=$LIMIT&source=$SOURCE"
 echo "GET $URL/$Q   (x-api-key: ***)" >&2
-curl -sS "$URL/$Q" -H "x-api-key: $KEY" | jq .
+# підпис і сесійний токен у підписаних URL маскуються, щоб вивід можна було публікувати;
+# RAW=1 — показати робочі URL (наприклад, щоб відкрити знімок камери в браузері)
+if [ "${RAW:-0}" = "1" ]; then
+  curl -sS "$URL/$Q" -H "x-api-key: $KEY" | jq .
+else
+  curl -sS "$URL/$Q" -H "x-api-key: $KEY" | jq . | sed -E 's/(X-Amz-(Security-Token|Signature|Credential)=)[^&"]+/\1***/g'
+fi
