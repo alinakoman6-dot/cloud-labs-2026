@@ -17,7 +17,52 @@ Scheduled action змінює `min_capacity`/`max_capacity` цілі Application
 
 ## Демонстрація
 
-<!--SCHEDULE-DEMO-->
+Щоб не чекати до 08:00 і 22:00, для демонстрації ті самі дві дії створено з **одноразовим** розкладом `at(...)` через кілька хвилин після тесту черги (9 грудня 2026, час Києва = UTC+2):
+
+```bash
+scripts/tf.sh apply -auto-approve \
+  -target=aws_appautoscaling_scheduled_action.day -target=aws_appautoscaling_scheduled_action.night \
+  -var enable_scheduled_scaling=true \
+  -var 'schedule_day_cron=at(2026-12-09T18:50:00)' \
+  -var 'schedule_night_cron=at(2026-12-09T19:20:00)'
+```
+
+```
+$ aws application-autoscaling describe-scheduled-actions --service-namespace ecs
+kindergarten-night  at(2026-12-09T19:20:00)  Europe/Kyiv  1
+kindergarten-day    at(2026-12-09T18:50:00)  Europe/Kyiv  2
+```
+
+На момент денної дії сервіс ще мав 4 задачі після тестів, тож підняття мінімуму не додало задач. Зате добре видно, як мінімум **зупиняє** зменшення: target tracking хотів прибрати задачі до 1, але зупинився на 2, а після нічної дії продовжив до 1.
+
+Стан фіксувався кожні 30 с ([`schedule-demo-timeline.txt`](../loadtest/results/schedule-demo-timeline.txt)); події взято з `describe-scaling-activities`:
+
+| Час UTC (Київ) | Подія | min / max | Задач API |
+|---|---|---|---|
+| 16:50:29 (18:50) | **денна дія `kindergarten-day`**: «Setting min capacity to 2 and max capacity to 4» | **2** / 4 | 4 |
+| 17:02:02 | target tracking: низький CPU → 4 → 3 | 2 / 4 | 3 |
+| 17:08:02 | target tracking: 3 → 2 | 2 / 4 | 2 |
+| 17:08–17:20 | тривога AlarmLow весь час у стані ALARM (CPU ≈ 0.2 %), але задачі **не прибираються**: досягнуто мінімум 2 | 2 / 4 | **2** |
+| 17:20:14 (19:20) | **нічна дія `kindergarten-night`**: «Setting min capacity to 1 and max capacity to 4» | **1** / 4 | 2 |
+| 17:21:02 | target tracking одразу продовжує зменшення: 2 → 1 | 1 / 4 | **1** |
+
+Фрагмент журналу:
+
+```
+17:15:59 min/max=2/4 api desired/running=2/2
+17:19:40 min/max=2/4 api desired/running=2/2
+17:20:11 min/max=2/4 api desired/running=2/2
+17:20:43 min/max=1/4 api desired/running=2/2
+17:21:14 min/max=1/4 api desired/running=1/1
+```
+
+Після демонстрації розклад знову вимкнено (`enable_scheduled_scaling = false`). Сервіс залишився з мінімумом 1, як вимагають завдання 1–2.
+
+Висновки:
+
+- Розклад і target tracking працюють разом: розклад задає **межі**, а target tracking обирає кількість задач усередині них.
+- Мінімум, піднятий за розкладом, гарантує запас потужності вдень незалежно від CPU. З 17:08 до 17:20 CPU був майже нульовим, а задач усе одно було дві.
+- Зниження мінімуму саме по собі задачі не прибирає. Це робить target tracking, коли його тривога AlarmLow вже в стані ALARM, тому після нічної дії зменшення сталося за ~50 с.
 
 ## Розрахунок місячної економії
 
