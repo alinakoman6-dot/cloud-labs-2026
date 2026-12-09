@@ -83,7 +83,21 @@ gh workflow run deploy.yml                                               # пе�
 
 [`deploy.yml`](../.github/workflows/deploy.yml): push у `main` (зміни коду) → тести → OIDC-вхід (`aws-actions/configure-aws-credentials`, `role-to-assume`) → `docker build` → push у ECR з тегом = `github.sha` → нові ревізії task definition (API + worker) → `update-service` → очікування стабільності → smoke-тест: `GET /` на публічній адресі повертає `version == github.sha`.
 
-Демонстрацію (зміна коду → push → нова версія на публічній адресі без ручних дій) описано в розділі «Демонстрація CD» у [README.md](../README.md#демонстрація-автоматичного-деплою).
+**Демонстрація (9 грудня 2026).** Змінено лише текст `message` в [`app/routes/health.py`](../app/routes/health.py) і зроблено `git push` у `main` (коміт `61a0425`). Більше нічого вручну не виконувалось.
+
+| | До | Після |
+|---|---|---|
+| Час (UTC) | 20:33:28 | 20:37:42 (через ~4 хв після push) |
+| `version` на `GET /` | `dfef974…` | `61a0425518f3…` (= SHA нового коміту) |
+| `message` | `Kindergarten REST API is running in AWS ECS Fargate` | `Kindergarten REST API v2: deployed automatically by GitHub Actions (CD demo)` |
+
+Workflow `deploy` #4 запустився автоматично на push: `test` за 15 с, `deploy` за 3 хв 41 с (збірка, push в ECR, rolling update ECS, smoke test).
+
+![Запуск deploy у GitHub Actions](img/lab1/10-cd-demo-actions-run.jpg)
+
+![Нова версія на публічній адресі](img/lab1/09-cd-demo-new-version.jpg)
+
+Попередній ручний запуск того самого workflow (перше розгортання образу): [знімок](img/lab1/08-deploy-run.jpg).
 
 ## Бонусні завдання
 

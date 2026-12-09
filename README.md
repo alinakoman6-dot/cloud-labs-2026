@@ -135,6 +135,8 @@ git commit -am "Change welcome message" && git push
 curl -s $URL/ | jq '.version, .message'   # новий хеш і нове повідомлення, без ручних дій
 ```
 
+Результат демонстрації (коміт `61a0425`, нова версія на публічній адресі через ~4 хв) — у [docs/LAB1.md](docs/LAB1.md#5-continuous-deployment-з-github-2-б).
+
 ---
 
 ## Lab 3: serverless IoT-конвеєр
