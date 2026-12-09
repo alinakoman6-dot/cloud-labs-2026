@@ -1,4 +1,6 @@
-# Локальний запуск однією командою:   cp .env.example .env && docker compose up --build
+# Локальний запуск однією командою:   docker compose up --build
+# Без файлу .env використовуються локальні значення за замовчуванням (local-dev-*): вони діють лише
+# на цьому комп'ютері і ніде в хмарі не застосовуються. Власні значення — у .env (див. .env.example).
 # Дані MySQL зберігаються в іменованому volume `db_data` і переживають `docker compose down`
 # (видаляються лише явно: `docker compose down -v`).
 name: kindergarten
@@ -9,8 +11,8 @@ services:
     environment:
       MYSQL_DATABASE: kindergartens
       MYSQL_USER: ${DB_USER:-app}
-      MYSQL_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-local-dev-db}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-local-dev-root}
     command: ["--log-bin-trust-function-creators=1"]
     volumes:
       - db_data:/var/lib/mysql
@@ -36,11 +38,11 @@ services:
       DB_HOST: db
       DB_NAME: kindergartens
       DB_USER: ${DB_USER:-app}
-      DB_PASSWORD: ${DB_PASSWORD}
+      DB_PASSWORD: ${DB_PASSWORD:-local-dev-db}
       REDIS_URL: redis://redis:6379/0
-      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      JWT_SECRET: ${JWT_SECRET:-local-dev-jwt-secret-not-for-cloud}
       ADMIN_USERNAME: admin
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-local-dev-admin}
     ports:
       - "8000:8000"
     depends_on:

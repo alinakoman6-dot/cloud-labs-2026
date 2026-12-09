@@ -87,8 +87,8 @@ flowchart LR
 ### Локальний запуск
 
 ```bash
-cp .env.example .env          # задати паролі
 docker compose up --build     # API на http://localhost:8000, Swagger: /apidocs/
+                              # (необов'язково: cp .env.example .env — власні локальні паролі)
 docker compose down           # дані MySQL залишаються у volume db_data
 ```
 

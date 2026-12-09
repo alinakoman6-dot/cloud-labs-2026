@@ -2,7 +2,7 @@
 # Використання: tests/compose_smoke.sh create|verify
 set -euo pipefail
 BASE=${BASE:-http://localhost:8000}
-ADMIN_PASSWORD=$(grep ^ADMIN_PASSWORD .env | cut -d= -f2)
+ADMIN_PASSWORD=$( (grep ^ADMIN_PASSWORD .env 2>/dev/null || echo "ADMIN_PASSWORD=local-dev-admin") | cut -d= -f2)
 MARK_FILE=/tmp/compose_child_id
 
 curl -fsS "$BASE/health/db"; echo
