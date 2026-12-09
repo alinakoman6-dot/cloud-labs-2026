@@ -12,7 +12,7 @@ ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 BUCKET=${STATE_BUCKET:-tfstate-${ACCOUNT}-cloud-labs}
 CMD=${1:-plan}; shift || true
 
-if [ ! -d .terraform ] || [ "$CMD" = "init" ]; then
+if [ ! -f .terraform/terraform.tfstate ] || [ "$CMD" = "init" ]; then
   terraform init -input=false -reconfigure -backend-config="bucket=${BUCKET}"
   [ "$CMD" = "init" ] && exit 0
 fi
