@@ -76,10 +76,10 @@ flowchart LR
 ├── Dockerfile, compose.yaml, .env.example
 ├── bootstrap/              # Terraform: бюджет + S3-бакет для state (створюється першим)
 ├── terraform/              # Terraform Lab 1-2: мережа, SG, ECR, RDS, ECS, ALB, автомасштабування, моніторинг, OIDC
-├── .github/workflows/      # deploy.yml (CD), ci.yml (тести + compose), 
-├── loadtest/               # k6-сценарій, run.sh, результати прогонів
-├── scripts/                # tf.sh (обгортка terraform), metric_images.py (знімки графіків CloudWatch)
-├── tests/                  # юніт-тести і перевірка compose
+├── .github/workflows/      # deploy.yml (CD), ci.yml (тести + compose)
+├── loadtest/               # k6: script.js + run.sh (завд. 2), async.js + queue_demo.sh (черга), results/
+├── scripts/                # tf.sh (обгортка terraform), metric_images.py і metrics_table.py (графіки й таблиці CloudWatch), evidence.sh
+├── tests/                  # юніт-тести, перевірка compose, тести ідемпотентності й застарілості кешу
 ├── docs/                   # звіти Lab 1-2, знімки, теорія
 └── lab3/                   # Lab 3: emulator/, functions/, terraform/, docs/
 ```

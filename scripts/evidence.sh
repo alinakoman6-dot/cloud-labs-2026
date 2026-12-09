@@ -87,7 +87,9 @@ C=kindergarten-cluster
   aws cloudwatch describe-alarm-history --alarm-name kindergarten-api-cpu-high --history-item-type StateUpdate \
     --query 'AlarmHistoryItems[].[Timestamp,HistorySummary]' --output text
   echo; echo "# SNS subscriptions"
-  aws sns list-subscriptions --query 'Subscriptions[].{topic:TopicArn,protocol:Protocol,endpoint:Endpoint,arn:SubscriptionArn}' --output table
+  # адресу пошти частково приховано, щоб не публікувати її в репозиторії
+  aws sns list-subscriptions --query 'Subscriptions[].{topic:TopicArn,protocol:Protocol,endpoint:Endpoint,arn:SubscriptionArn}' --output table \
+    | sed -E 's/([A-Za-z0-9._%+-]{2})[A-Za-z0-9._%+-]*@([A-Za-z0-9])[A-Za-z0-9.-]*/\1***@\2***/g'
 } > "$OUT/06-alarms.txt" 2>&1
 
 ls -la "$OUT"
