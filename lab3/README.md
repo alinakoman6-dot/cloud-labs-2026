@@ -86,7 +86,7 @@ lab3/scripts/deploy.sh destroy
 
 | Що перевірялось | Результат | Доказ |
 |---|---|---|
-| `terraform apply` з нуля | 56 ресурсів; міграція створила таблиці `measurements`, `sensors` | вивід `migration_result` |
+| `terraform apply` з нуля | 80 ресурсів; міграція створила таблиці `measurements`, `sensors` | вивід `migration_result` |
 | Приймач: валідне / невалідне / без ключа | `202` з `message_id` / `400` з описом / `403` | [img/01](docs/img/01-ingest-202-400-403.jpg) |
 | Емулятор у Docker, 300 с, 3 датчики + камера | **12 765 повідомлень, 0 помилок**, 42.5 повідомлень/с (temp-01: 6000 = рівно 1 на 50 мс, hum-01: 3750, light-01: 3000, cam-01: 15 знімків) | [img/02](docs/img/02-emulator-docker-start.jpg) |
 | Обробка функцією в реальному часі | пачки по 10, `inserted: 10, failed: 0`; черга не накопичується | [img/03](docs/img/03-processor-logs-live.jpg) |
