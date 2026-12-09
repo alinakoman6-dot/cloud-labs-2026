@@ -18,7 +18,7 @@ def index():
     return jsonify(
         service="kindergarten-api",
         version=Config.APP_VERSION,
-        message="Kindergarten REST API v2: deployed automatically by GitHub Actions (CD demo)",
+        message="Kindergarten REST API v3: deployed automatically by GitHub Actions (CD demo)",
         docs="/apidocs/",
     )
 
