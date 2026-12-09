@@ -8,6 +8,15 @@ resource "aws_ecs_cluster" "main" {
     name  = "containerInsights"
     value = "enabled"
   }
+
+  # журнал Container Insights створюється до кластера, щоб AWS не створив його сам поза Terraform
+  # (тоді він залишився б після terraform destroy)
+  depends_on = [aws_cloudwatch_log_group.container_insights]
+}
+
+resource "aws_cloudwatch_log_group" "container_insights" {
+  name              = "/aws/ecs/containerinsights/${local.name}-cluster/performance"
+  retention_in_days = 1
 }
 
 resource "aws_cloudwatch_log_group" "app" {
