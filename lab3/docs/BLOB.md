@@ -60,3 +60,29 @@ sequenceDiagram
 - права URL не перевищують прав того, хто його підписав (тому ролі функцій мають `s3:PutObject` / `s3:GetObject`).
 
 Протягом терміну дії будь-хто, хто має URL, може ним скористатися. Тому термін короткий, а URL не логуються.
+
+## Перевірка
+
+Під час прогону емулятора камера `cam-01` завантажила 15 знімків (PNG, кожен до 1 МБ). Скрипт [`lab3/scripts/verify_storage.sh`](../scripts/verify_storage.sh) перевіряє сховище в хмарі і лише читає дані. Вивід — у [`evidence/storage-check.txt`](evidence/storage-check.txt); підпис, сесійний токен і ключ у ньому замасковано:
+
+```text
+## S3 iot-camera-images-960976041713: знімки камери
+об'єктів у camera/cam-01/: 15
+{"BlockPublicAcls":true,"IgnorePublicAcls":true,"BlockPublicPolicy":true,"RestrictPublicBuckets":true}
+
+## Історія камери: GET /sensors/cam-01/history?limit=1 → підписаний URL на читання
+{"source":"rds","item":{"measured_at":"2026-12-09T16:00:36.875Z","object_key":"camera/cam-01/2026/12/09/160036-db3a0e3f.png",
+ "image_url":"https://iot-camera-images-960976041713.s3.eu-central-1.amazonaws.com/camera/cam-01/…png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=***&X-Amz-Date=…&X-Amz-Expires=600&X-Amz-SignedHeaders=host&X-Amz-Security-Token=***&X-Amz-Signature=***"}}
+
+## GET за підписаним URL
+HTTP 200, image/png, 186430 байт
+## GET того самого об'єкта без підпису (бакет приватний)
+HTTP 403
+```
+
+Отже:
+- у базі лежить лише ключ об'єкта;
+- запит історії повертає підписаний URL на 10 хв, і за ним знімок завантажується напряму з S3;
+- той самий об'єкт без підпису недоступний (`403`).
+
+Щоб відкрити знімок у браузері, виконайте `RAW=1 lab3/scripts/history.sh cam-01 1 rds 720`.
