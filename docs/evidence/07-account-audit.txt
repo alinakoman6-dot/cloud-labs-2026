@@ -1,0 +1,52 @@
+# scripts/audit_account.sh, 2026-12-09T21:35Z, account 960976041713
+# регіони без ресурсів не показані
+## eu-central-1
+vpc vpc-0bfb49bd971dfbd44 iot-vpc
+vpc vpc-0f761efba0c6bfe9d kindergarten-vpc
+nat nat-0a4dcd074115a90b1
+eip 52.57.190.189 eipassoc-035d2b181f9210671
+eip 52.58.125.10 eipassoc-008236f268ecd5793
+eip 63.190.88.50 eipassoc-0eb1a996099abf1b3
+rds iot-postgres db.t4g.micro
+rds kindergarten-mysql db.t4g.micro
+ecs arn:aws:ecs:eu-central-1:960976041713:cluster/kindergarten-cluster
+ecr kindergarten-api
+alb kindergarten-alb
+lambda iot-upload-url
+lambda iot-processor
+lambda iot-history
+lambda iot-migrate
+apigw iot-ingest 27ql6mmjg2
+sqs https://sqs.eu-central-1.amazonaws.com/960976041713/iot-measurements
+sqs https://sqs.eu-central-1.amazonaws.com/960976041713/iot-measurements-dlq
+sqs https://sqs.eu-central-1.amazonaws.com/960976041713/kindergarten-children
+sqs https://sqs.eu-central-1.amazonaws.com/960976041713/kindergarten-children-dlq
+dynamodb iot-raw-measurements
+secret kindergarten/app
+secret rds!db-d1bc29fc-faf7-4dcb-abbc-f690e8227bee
+log /aws/ecs/containerinsights/kindergarten-cluster/performance 0
+log /aws/lambda/iot-history 0
+log /aws/lambda/iot-migrate 0
+log /aws/lambda/iot-processor 0
+log /aws/lambda/iot-upload-url 0
+log /ecs/kindergarten/api 0
+log /ecs/kindergarten/redis 0
+log /ecs/kindergarten/worker 0
+sns arn:aws:sns:eu-central-1:960976041713:iot-alerts
+sns arn:aws:sns:eu-central-1:960976041713:kindergarten-alerts
+## global
+dashboard kindergarten-dashboard
+s3 iot-camera-images-960976041713
+s3 tfstate-960976041713-cloud-labs
+iam-user alina-admin
+iam-role iot-apigw-to-sqs
+iam-role iot-history
+iam-role iot-migrate
+iam-role iot-processor
+iam-role iot-upload-url
+iam-role kindergarten-app-task
+iam-role kindergarten-ecs-execution
+iam-role kindergarten-github-deploy
+iam-role kindergarten-worker-task
+oidc arn:aws:iam::960976041713:oidc-provider/token.actions.githubusercontent.com
+budget cloud-labs-2026-monthly
