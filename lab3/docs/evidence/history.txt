@@ -1,0 +1,127 @@
+GET https://27ql6mmjg2.execute-api.eu-central-1.amazonaws.com/v1/sensors/temp-01/history?from=2026-12-09T15:31:03Z&to=2026-12-09T16:01:03Z&limit=3&source=rds   (x-api-key: ***)
+{
+  "sensor_id": "temp-01",
+  "source": "rds",
+  "from": "2026-12-09T15:31:03.000Z",
+  "to": "2026-12-09T16:01:03.000Z",
+  "count": 3,
+  "items": [
+    {
+      "measured_at": "2026-12-09T16:00:39.225Z",
+      "sensor_type": "temperature",
+      "value": 17.33,
+      "unit": "°C",
+      "location": {
+        "lat": 49.8397,
+        "lon": 24.0297
+      },
+      "is_anomaly": false,
+      "details": {
+        "spike": false,
+        "kelvin": 290.48,
+        "celsius": 17.33,
+        "fahrenheit": 63.19,
+        "in_valid_range": true,
+        "delta_from_previous": -0.04
+      }
+    },
+    {
+      "measured_at": "2026-12-09T16:00:39.175Z",
+      "sensor_type": "temperature",
+      "value": 17.37,
+      "unit": "°C",
+      "location": {
+        "lat": 49.8397,
+        "lon": 24.0297
+      },
+      "is_anomaly": false,
+      "details": {
+        "spike": false,
+        "kelvin": 290.52,
+        "celsius": 17.37,
+        "fahrenheit": 63.27,
+        "in_valid_range": true,
+        "delta_from_previous": -0.05
+      }
+    },
+    {
+      "measured_at": "2026-12-09T16:00:39.125Z",
+      "sensor_type": "temperature",
+      "value": 17.37,
+      "unit": "°C",
+      "location": {
+        "lat": 49.8397,
+        "lon": 24.0297
+      },
+      "is_anomaly": false,
+      "details": {
+        "spike": false,
+        "kelvin": 290.52,
+        "celsius": 17.37,
+        "fahrenheit": 63.27,
+        "in_valid_range": true,
+        "delta_from_previous": -0.05
+      }
+    }
+  ]
+}
+GET https://27ql6mmjg2.execute-api.eu-central-1.amazonaws.com/v1/sensors/hum-01/history?from=2026-12-09T15:31:06Z&to=2026-12-09T16:01:06Z&limit=2&source=dynamodb   (x-api-key: ***)
+{
+  "sensor_id": "hum-01",
+  "source": "dynamodb",
+  "from": "2026-12-09T15:31:06.000Z",
+  "to": "2026-12-09T16:01:06.000Z",
+  "count": 2,
+  "items": [
+    {
+      "measured_at": "2026-12-09T16:00:39.195Z",
+      "sensor_type": "humidity",
+      "value": 31.37,
+      "unit": "%",
+      "location": {
+        "lat": 49.8419,
+        "lon": 24.0315
+      },
+      "message_id": "c394d222-a1e0-449f-9527-713fc0802a61"
+    },
+    {
+      "measured_at": "2026-12-09T16:00:39.115Z",
+      "sensor_type": "humidity",
+      "value": 31.21,
+      "unit": "%",
+      "location": {
+        "lat": 49.8419,
+        "lon": 24.0315
+      },
+      "message_id": "4cc17dcf-f58b-4463-a0aa-af6cf05f6f98"
+    }
+  ]
+}
+GET https://27ql6mmjg2.execute-api.eu-central-1.amazonaws.com/v1/sensors/cam-01/history?from=2026-12-09T15:31:08Z&to=2026-12-09T16:01:08Z&limit=1&source=rds   (x-api-key: ***)
+{
+  "sensor_id": "cam-01",
+  "source": "rds",
+  "from": "2026-12-09T15:31:08.000Z",
+  "to": "2026-12-09T16:01:08.000Z",
+  "count": 1,
+  "items": [
+    {
+      "measured_at": "2026-12-09T16:00:36.875Z",
+      "sensor_type": "camera",
+      "value": 186430.0,
+      "unit": "bytes",
+      "location": {
+        "lat": 49.841,
+        "lon": 24.026
+      },
+      "is_anomaly": false,
+      "details": {
+        "too_big": false,
+        "object_key": "camera/cam-01/2026/12/09/160036-db3a0e3f.png",
+        "size_bytes": 186430
+      },
+      "object_key": "camera/cam-01/2026/12/09/160036-db3a0e3f.png",
+      "image_url": "https://iot-camera-images-960976041713.s3.eu-central-1.amazonaws.com/camera/cam-01/2026/12/09/160036-db3a0e3f.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIA57PVCW3YYMWKICSA%2F20261209%2Feu-central-1%2Fs3%2Faws4_request&X-Amz-Date=20261209T160108Z&X-Amz-Expires=600&X-Amz-SignedHeaders=host&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEDAaDGV1LWNlbnRyYWwtMSJIMEYCIQCdqXgsnkBM2zapc3zi%2Bue9RIqawyo84pRwrskomddHDQIhANdtPqHxPppOD%2Bq%2FLK1URZSpelRdlH%2Fpj0U5xednDV%2FRKukDCPn%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEQABoMOTYwOTc2MDQxNzEzIgyQGK%2BztEHSWRWn8IAqvQP%2Bpx%2BriUfIGACMLbDs4153D4lMfZCFZq1ZtxPiLNoL4uidcKQWdEq3NAhXj%2BLXI4qq3YRj1A99yltpbPkxb6Bi8sei1OP%2F%2BFy7tgT6BsXBcHhDRdDQQd8RluEr4Z3Ih0uZY5z8N6cErwLaCPGw5hVVyaukGW0QOrhbm6b88FBni160%2F8HHdVHCeVaDE0jhVNmglK7TRqaAIPl%2Bc2YmUcDybSI6GDw9zLUW5JkP8A1SmKI0cbnhXFzVaOlrsQuY7g6XmV44nUpm4f%2FQvoaVGS%2BltmQfhHGgdEoVzh7opAD9azeRL5cQkORMJRwNm3cJ0ISB06rCbkQ24qbV%2BmBBNoQjk1QxMMbNShSIP3BC6JlyzLXNY2dkd5N2mr6qWvBT1dEdlbCQUaFP5zs16S2xloVX0ec8Far4P%2FcjCkVjH14lz3UdbAvAs%2FF89qoEL6kpos20z1xDPobL%2B%2FdxJ1riR15AlbgcncGI9zxPU5aCp2GttAWsVsCeFoF2LBmOskDOJou2oltDS1qazCJPmd2oAyiJEqm3OCcl%2BbBfW%2B0m444fEGRO8QSEqbrpCnfNf25c03DC9cC2uCefJPRBXGkjMMD25dgGOqABSybh0g8EPCG9u8YFf8XSCo0uhUXDEPf%2BbDPw9jzcNULz5FNskK5dUsoRQri%2FYASynm5F5AuK7mxJu8%2Fj2LzoEMI6ZqPf1ASEDyU497FjYpPZZoTuf2tELK49ntDJUMb89h%2FgN2tbamGYO1O9gL8K4FHugqg5hkuf2F2Oi%2FMdToMOVTKfzzXdfGK7uNxn3bSFi9F0nAuf7OH0Qyz65oXXTA%3D%3D&X-Amz-Signature=fc2b0626fad1bea05bcf9095985e65161d7f922e5f650883dbc35f86e6946b98"
+    }
+  ]
+}

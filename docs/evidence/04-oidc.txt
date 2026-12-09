@@ -1,0 +1,32 @@
+# GitHub OIDC provider and deploy role trust policy
+{
+    "OpenIDConnectProviderList": [
+        {
+            "Arn": "arn:aws:iam::960976041713:oidc-provider/token.actions.githubusercontent.com",
+            "IsTrustedIdentityPropagationEnabled": false
+        }
+    ]
+}
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Principal": {
+                "Federated": "arn:aws:iam::960976041713:oidc-provider/token.actions.githubusercontent.com"
+            },
+            "Action": "sts:AssumeRoleWithWebIdentity",
+            "Condition": {
+                "StringEquals": {
+                    "token.actions.githubusercontent.com:sub": [
+                        "repo:alinakoman6-dot/cloud-labs-2026:ref:refs/heads/main",
+                        "repo:alinakoman6-dot@333127692/cloud-labs-2026@1489891379:ref:refs/heads/main"
+                    ],
+                    "token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
+                }
+            }
+        }
+    ]
+}
+
+# IAM users access keys in GitHub? -> none, workflow uses role-to-assume

@@ -1,0 +1,24 @@
+{
+  "label": "smoke",
+  "base_url": "http://kindergarten-alb-2101602390.eu-central-1.elb.amazonaws.com",
+  "vus": 3,
+  "stages": {
+    "ramp": "10s",
+    "steady": "20s",
+    "down": "5s"
+  },
+  "requests_total": 2181,
+  "requests_per_second": 62.14,
+  "error_rate": 0,
+  "latency_ms": {
+    "avg": 6.7,
+    "p50": 5.2,
+    "p90": 9.9,
+    "p95": 11.2,
+    "p99": 42.8,
+    "max": 109.4
+  },
+  "iterations": 218,
+  "started_at": "2026-12-09T15:43:00Z",
+  "finished_at": "2026-12-09T15:43:36Z"
+}

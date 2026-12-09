@@ -1,0 +1,121 @@
+# RDS
+{
+    "engine": "mysql",
+    "version": "8.4.11",
+    "class": "db.t4g.micro",
+    "publiclyAccessible": false,
+    "multiAZ": false,
+    "backupRetentionDays": 1,
+    "encrypted": true,
+    "subnets": [
+        "subnet-0cc90f5e51cb16844",
+        "subnet-0775ea86dc8b0d476"
+    ],
+    "securityGroups": [
+        "sg-0667921c9d05d4bc1"
+    ]
+}
+
+# route tables of DB subnets (no 0.0.0.0/0 route)
+[
+    {
+        "name": "kindergarten-app-rt",
+        "routes": [
+            [
+                "10.20.0.0/16",
+                "local"
+            ],
+            [
+                "0.0.0.0/0",
+                "nat-0a4dcd074115a90b1"
+            ]
+        ]
+    },
+    {
+        "name": null,
+        "routes": [
+            [
+                "10.20.0.0/16",
+                "local"
+            ]
+        ]
+    },
+    {
+        "name": "kindergarten-db-rt",
+        "routes": [
+            [
+                "10.20.0.0/16",
+                "local"
+            ]
+        ]
+    },
+    {
+        "name": "kindergarten-public-rt",
+        "routes": [
+            [
+                "10.20.0.0/16",
+                "local"
+            ],
+            [
+                "0.0.0.0/0",
+                "igw-050c47219fbd0f94f"
+            ]
+        ]
+    }
+]
+
+# security groups and their ingress rules (source = security group, not IP range)
+[
+    {
+        "name": "kindergarten-app-sg",
+        "id": "sg-06eacc02d427e9d70",
+        "ingress": [
+            {
+                "port": 8000,
+                "fromSG": [
+                    "sg-090cd396c0a8e0e80"
+                ],
+                "fromCIDR": []
+            }
+        ]
+    },
+    {
+        "name": "kindergarten-db-sg",
+        "id": "sg-0667921c9d05d4bc1",
+        "ingress": [
+            {
+                "port": 3306,
+                "fromSG": [
+                    "sg-06eacc02d427e9d70"
+                ],
+                "fromCIDR": []
+            }
+        ]
+    },
+    {
+        "name": "kindergarten-alb-sg",
+        "id": "sg-090cd396c0a8e0e80",
+        "ingress": [
+            {
+                "port": 80,
+                "fromSG": [],
+                "fromCIDR": [
+                    "0.0.0.0/0"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "kindergarten-redis-sg",
+        "id": "sg-0de0bb3730cb21bc8",
+        "ingress": [
+            {
+                "port": 6379,
+                "fromSG": [
+                    "sg-06eacc02d427e9d70"
+                ],
+                "fromCIDR": []
+            }
+        ]
+    }
+]

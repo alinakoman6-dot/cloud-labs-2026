@@ -1,0 +1,9 @@
+{
+  "enabled": false,
+  "ttl_seconds": 45,
+  "invalidate_on_write": false,
+  "cache_hits": 0,
+  "cache_misses": 0,
+  "hit_ratio": null,
+  "db_queries": 94300
+}

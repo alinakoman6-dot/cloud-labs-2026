@@ -1,0 +1,24 @@
+{
+  "label": "run2-cache-off-n40",
+  "base_url": "http://kindergarten-alb-2101602390.eu-central-1.elb.amazonaws.com",
+  "vus": 40,
+  "stages": {
+    "ramp": "3m",
+    "steady": "5m",
+    "down": "2m"
+  },
+  "requests_total": 94301,
+  "requests_per_second": 157.09,
+  "error_rate": 0,
+  "latency_ms": {
+    "avg": 160.6,
+    "p50": 103.7,
+    "p90": 391.5,
+    "p95": 397.9,
+    "p99": 483.1,
+    "max": 1020.9
+  },
+  "iterations": 9430,
+  "started_at": "2026-12-09T16:25:10Z",
+  "finished_at": "2026-12-09T16:35:10Z"
+}

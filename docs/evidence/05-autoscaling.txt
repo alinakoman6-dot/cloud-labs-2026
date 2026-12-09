@@ -1,0 +1,36 @@
+# Application Auto Scaling: scalable targets
+--------------------------------------------------------------------
+|                      DescribeScalableTargets                     |
++-----+------+-----------------------------------------------------+
+| max | min  |                      resource                       |
++-----+------+-----------------------------------------------------+
+|  3  |  1   |  service/kindergarten-cluster/kindergarten-worker   |
+|  4  |  1   |  service/kindergarten-cluster/kindergarten-api      |
++-----+------+-----------------------------------------------------+
+
+# scaling policies
+--------------------------------------------------------------------------------------------------------------------------------------
+|                                                       DescribeScalingPolicies                                                      |
++------------+-----------------------------------+---------------------------------+--------------+---------+------------------------+
+| inCooldown |              metric               |              name               | outCooldown  | target  |         type           |
++------------+-----------------------------------+---------------------------------+--------------+---------+------------------------+
+|  300       |  ECSServiceAverageCPUUtilization  |  kindergarten-cpu-target-60     |  60          |  60.0   |  TargetTrackingScaling |
+|  None      |  None                             |  kindergarten-worker-scale-out  |  None        |  None   |  StepScaling           |
+|  None      |  None                             |  kindergarten-worker-scale-in   |  None        |  None   |  StepScaling           |
++------------+-----------------------------------+---------------------------------+--------------+---------+------------------------+
+
+# scheduled actions
+
+# scaling activities (last 20)
+2026-12-09T17:21:02.169000+00:00	Successful	Setting desired count to 1.
+2026-12-09T17:20:14.308000+00:00	Successful	Setting min capacity to 1 and max capacity to 4
+2026-12-09T17:08:02.132000+00:00	Successful	Setting desired count to 2.
+2026-12-09T17:02:02.155000+00:00	Successful	Setting desired count to 3.
+2026-12-09T16:50:29.275000+00:00	Successful	Setting min capacity to 2 and max capacity to 4
+2026-12-09T16:33:08.931000+00:00	Successful	Setting desired count to 4.
+2026-12-09T16:31:08.893000+00:00	Successful	Setting desired count to 2.
+2026-12-09T16:23:02.155000+00:00	Successful	Setting desired count to 1.
+2026-12-09T16:17:02.195000+00:00	Successful	Setting desired count to 2.
+2026-12-09T16:11:02.189000+00:00	Successful	Setting desired count to 3.
+2026-12-09T15:55:08.918000+00:00	Successful	Setting desired count to 4.
+2026-12-09T15:49:08.893000+00:00	Successful	Setting desired count to 2.
