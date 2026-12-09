@@ -17,7 +17,7 @@
 
 REST API дитячих садочків (схема бази з курсу «Бази даних і знань»: садочки, групи, вихованці, батьки, працівники, посади, зарплати, тригери і процедури). Python 3.12, Flask, gunicorn, PyMySQL, Redis.
 
-**Публічна адреса:** _PUBLIC_URL_ ([Swagger UI](_PUBLIC_URL_/apidocs/))
+**Публічна адреса:** http://kindergarten-alb-2101602390.eu-central-1.elb.amazonaws.com ([Swagger UI](http://kindergarten-alb-2101602390.eu-central-1.elb.amazonaws.com/apidocs/))
 
 > Після захисту ресурси видаляються (`terraform destroy`), тому адреса може не відповідати. Розгорнути заново можна командами з розділу [«Розгортання з нуля»](#розгортання-з-нуля).
 
