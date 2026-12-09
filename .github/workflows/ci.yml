@@ -1,0 +1,53 @@
+# Lab 1, завдання 1: перевірка, що compose піднімає застосунок з базою однією командою
+# і що дані бази переживають `docker compose down` (volume).
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths: ["app/**", "db/**", "Dockerfile", "compose.yaml", "requirements.txt", "tests/**", ".github/workflows/ci.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt pytest
+      - run: pytest -q tests
+
+  compose:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare .env (random local secrets)
+        run: |
+          cat > .env <<ENV
+          DB_USER=app
+          DB_PASSWORD=$(openssl rand -hex 12)
+          DB_ROOT_PASSWORD=$(openssl rand -hex 12)
+          JWT_SECRET=$(openssl rand -hex 24)
+          ADMIN_PASSWORD=$(openssl rand -hex 12)
+          ENV
+      - name: docker compose up (one command)
+        run: docker compose up -d --build --wait --wait-timeout 180
+      - name: API works and writes to MySQL
+        run: bash tests/compose_smoke.sh create
+      - name: docker compose down (volume is kept)
+        run: docker compose down
+      - name: docker compose up again - data survived
+        run: |
+          docker compose up -d --wait --wait-timeout 180
+          bash tests/compose_smoke.sh verify
+      - name: Image runs as non-root
+        run: |
+          USER_ID=$(docker compose exec -T app id -u)
+          echo "uid=$USER_ID"; test "$USER_ID" != "0"
+      - if: always()
+        run: docker compose logs --no-color | tail -n 100

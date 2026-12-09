@@ -1,0 +1,3 @@
+# Залежності функцій, яким потрібна PostgreSQL (boto3 вже є в середовищі Lambda python3.12)
+pg8000==1.31.8
+python-dateutil==2.9.0.post0  # сумісна з botocore у середовищі Lambda

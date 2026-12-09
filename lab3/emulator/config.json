@@ -1,0 +1,17 @@
+{
+  "ingest_url": "http://localhost:8080",
+  "api_key": "",
+  "duration_seconds": 300,
+  "stats_interval_seconds": 10,
+  "max_in_flight": 16,
+  "sensors": [
+    {"sensor_id": "temp-01",  "sensor_type": "temperature", "unit": "°C", "interval_ms": 50,
+     "location": {"lat": 49.8397, "lon": 24.0297}},
+    {"sensor_id": "hum-01",   "sensor_type": "humidity",    "unit": "%",  "interval_ms": 80,
+     "location": {"lat": 49.8419, "lon": 24.0315}},
+    {"sensor_id": "light-01", "sensor_type": "light",       "unit": "lx", "interval_ms": 100,
+     "location": {"lat": 49.8355, "lon": 24.0142}},
+    {"sensor_id": "cam-01",   "sensor_type": "camera",      "unit": "bytes", "period_seconds": [10, 30],
+     "enabled": false, "location": {"lat": 49.8410, "lon": 24.0260}}
+  ]
+}

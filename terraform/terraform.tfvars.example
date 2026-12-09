@@ -1,0 +1,4 @@
+# Скопіюйте у terraform.tfvars (файл у .gitignore)
+alert_email = "you@example.com"
+github_repo = "alinakoman6-dot/cloud-labs-2026"
+# create_github_oidc_provider = false   # якщо провайдер GitHub OIDC уже є в акаунті

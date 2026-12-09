@@ -1,0 +1,14 @@
+.git
+.github
+.venv
+__pycache__
+*.pyc
+.env
+terraform
+bootstrap
+lab3
+loadtest
+docs
+tests
+scripts
+*.md

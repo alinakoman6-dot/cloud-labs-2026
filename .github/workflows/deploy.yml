@@ -1,0 +1,95 @@
+# Lab 1, завдання 5: push у main -> збірка образу -> ECR (тег = хеш коміту) -> оновлення ECS.
+# Доступ до AWS — через OIDC і роль (aws_iam_role.github_deploy), без збережених ключів.
+name: deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "db/**"
+      - "Dockerfile"
+      - "requirements.txt"
+      - "wsgi.py"
+      - "gunicorn.conf.py"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  id-token: write   # потрібен для отримання OIDC-токена GitHub
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: eu-central-1
+  ECR_REPOSITORY: kindergarten-api
+  ECS_CLUSTER: kindergarten-cluster
+  ECS_SERVICE: kindergarten-api
+  ECS_WORKER_SERVICE: kindergarten-worker
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pytest
+      - run: pytest -q tests
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC -> AssumeRoleWithWebIdentity)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push image (tag = commit SHA)
+        env:
+          IMAGE: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+        run: |
+          docker build --build-arg APP_VERSION=${GITHUB_SHA} -t "$IMAGE" .
+          docker push "$IMAGE"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+
+      - name: Deploy new task definition revisions to ECS
+        run: |
+          set -euo pipefail
+          for SERVICE in "$ECS_SERVICE" "$ECS_WORKER_SERVICE"; do
+            TD_ARN=$(aws ecs describe-services --cluster "$ECS_CLUSTER" --services "$SERVICE" \
+                       --query 'services[0].taskDefinition' --output text)
+            aws ecs describe-task-definition --task-definition "$TD_ARN" --query taskDefinition > td.json
+            jq --arg IMG "$IMAGE" '.containerDefinitions[0].image = $IMG
+                | del(.taskDefinitionArn, .revision, .status, .requiresAttributes,
+                      .compatibilities, .registeredAt, .registeredBy)' td.json > td-new.json
+            NEW_TD=$(aws ecs register-task-definition --cli-input-json file://td-new.json \
+                       --query 'taskDefinition.taskDefinitionArn' --output text)
+            echo "$SERVICE -> $NEW_TD"
+            aws ecs update-service --cluster "$ECS_CLUSTER" --service "$SERVICE" \
+              --task-definition "$NEW_TD" > /dev/null
+          done
+          aws ecs wait services-stable --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE"
+
+      - name: Smoke test (public URL returns the new version)
+        if: vars.PUBLIC_URL != ''
+        run: |
+          for i in $(seq 1 30); do
+            V=$(curl -fsS "${{ vars.PUBLIC_URL }}/" | jq -r .version || true)
+            echo "attempt $i: version=$V"
+            [ "$V" = "$GITHUB_SHA" ] && exit 0
+            sleep 10
+          done
+          echo "new version is not live" && exit 1

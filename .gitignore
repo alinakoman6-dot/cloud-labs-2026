@@ -1,0 +1,19 @@
+# секрети
+.env
+*.tfvars
+!*.tfvars.example
+# terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+*.zip
+lab3/functions/build/
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+# результати навантажувальних тестів (сирі)
+loadtest/results/raw/
