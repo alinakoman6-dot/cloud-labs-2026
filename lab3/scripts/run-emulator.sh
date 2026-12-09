@@ -11,6 +11,6 @@ if [ -n "${USE_DOCKER:-}" ]; then
   docker build -q -t iot-emulator emulator
   docker run --rm -e INGEST_URL -e API_KEY -e DURATION_SECONDS -e CAMERA_ENABLED -e STATS_INTERVAL_SECONDS iot-emulator
 else
-  python3 -m pip install --quiet --user -r emulator/requirements.txt
+  python3 -c "import aiohttp" 2>/dev/null || python3 -m pip install --quiet -r emulator/requirements.txt
   python3 emulator/emulator.py
 fi
