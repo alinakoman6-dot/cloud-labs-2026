@@ -1,0 +1,10 @@
+# 2026-12-09T22:03:35Z те саме вимірювання (temp-01, measured_at=2026-12-09T22:03:35.000Z) надіслано двічі
+POST #1 -> {"status": "accepted", "message_id": "08954754-89d8-477f-b087-9c0c9c44e0e2", "request_id": "6d8346a9-ca45-412c-83c9-e29136a230df"}
+POST #2 -> {"status": "accepted", "message_id": "394d0d04-fd6a-40b1-9e30-e57100b12953", "request_id": "480347a6-064a-4e06-8685-33031bf3d6ba"}
+
+# журнал iot-processor (два виклики, по одному на кожне повідомлення SQS)
+{"level": "INFO", "event": "batch_processed", "received": 1, "inserted": 1, "duplicate": 0, "anomalies": 0, "failed": 0, "by_type": {"temperature": 1}}
+{"level": "INFO", "event": "batch_processed", "received": 1, "inserted": 0, "duplicate": 1, "anomalies": 0, "failed": 0, "by_type": {"temperature": 1}}
+
+# історія temp-01 за цей момент (PostgreSQL)
+{"count":1,"measured_at":["2026-12-09T22:03:35.000Z"]}
