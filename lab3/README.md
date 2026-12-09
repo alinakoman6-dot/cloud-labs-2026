@@ -2,7 +2,7 @@
 
 Конвеєр подій на AWS без постійно запущених серверів чи контейнерів: **емулятор датчиків → API Gateway → SQS → Lambda → RDS PostgreSQL (+ DynamoDB) → історія через API**. Усі хмарні ресурси описано в Terraform ([`terraform/`](terraform)).
 
-**Публічна адреса приймача:** _INGEST_URL_
+**Публічна адреса приймача:** `https://27ql6mmjg2.execute-api.eu-central-1.amazonaws.com/v1`  (POST `/measurements`, GET `/sensors/{sensor_id}/history`, POST `/camera/upload-url`)
 (ключ для заголовка `x-api-key`: `terraform -chdir=lab3/terraform output -raw api_key`)
 
 > Після захисту ресурси видаляються (`lab3/scripts/deploy.sh destroy`), тому адреса може не відповідати.
@@ -82,4 +82,14 @@ lab3/scripts/deploy.sh destroy
 
 ## Демонстрація
 
-<!--LAB3-DEMO-->
+Прогін 9 грудня 2026, 15:55–16:03 UTC, з AWS CloudShell (`eu-central-1`):
+
+| Що перевірялось | Результат | Доказ |
+|---|---|---|
+| `terraform apply` з нуля | 80 ресурсів; міграція створила таблиці `measurements`, `sensors` | вивід `migration_result` |
+| Приймач: валідне / невалідне / без ключа | `202` з `message_id` / `400` з описом / `403` | [img/01](docs/img/01-ingest-202-400-403.jpg) |
+| Емулятор у Docker, 300 с, 3 датчики + камера | **12 765 повідомлень, 0 помилок**, 42.5 повідомлень/с (temp-01: 6000 = рівно 1 на 50 мс, hum-01: 3750, light-01: 3000, cam-01: 15 знімків) | [img/02](docs/img/02-emulator-docker-start.jpg) |
+| Обробка функцією в реальному часі | пачки по 10, `inserted: 10, failed: 0`; черга не накопичується | [img/03](docs/img/03-processor-logs-live.jpg) |
+| Історія з PostgreSQL / DynamoDB / камера | правильний порядок, `details` з перерахунком, підписані URL | [docs/DATA.md](docs/DATA.md#приклад-запиту-історії), [evidence/history.txt](docs/evidence/history.txt) |
+| Ідемпотентність | той самий `measured_at` двічі → `inserted: 0, duplicate: 1` | [docs/PROCESSING.md](docs/PROCESSING.md#ідемпотентність) |
+| DLQ | некоректне повідомлення → 3 спроби → DLQ, решта оброблялась | [docs/DLQ.md](docs/DLQ.md) |

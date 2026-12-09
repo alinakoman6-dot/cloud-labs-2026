@@ -19,6 +19,12 @@ variable "github_repo" {
   default     = "alinakoman6-dot/cloud-labs-2026"
 }
 
+variable "github_immutable_sub_prefix" {
+  type        = string
+  description = "Префікс OIDC subject з ID: gh api repos/<owner>/<repo>/actions/oidc/customization/sub --jq .sub_claim_prefix"
+  default     = "repo:alinakoman6-dot@333127692/cloud-labs-2026@1489891379"
+}
+
 variable "create_github_oidc_provider" {
   type        = bool
   description = "false, якщо OIDC-провайдер token.actions.githubusercontent.com уже існує в акаунті"

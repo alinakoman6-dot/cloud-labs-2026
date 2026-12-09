@@ -8,7 +8,7 @@ ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 BUCKET=${STATE_BUCKET:-tfstate-${ACCOUNT}-cloud-labs}
 ./functions/build.sh
 cd terraform
-[ -d .terraform ] || terraform init -input=false -backend-config="bucket=${BUCKET}"
+[ -f .terraform/terraform.tfstate ] || terraform init -input=false -backend-config="bucket=${BUCKET}"
 if [ "${1:-apply}" = "destroy" ]; then
   terraform destroy -auto-approve
 else

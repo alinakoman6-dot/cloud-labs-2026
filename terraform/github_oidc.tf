@@ -28,11 +28,16 @@ data "aws_iam_policy_document" "github_trust" {
       variable = "token.actions.githubusercontent.com:aud"
       values   = ["sts.amazonaws.com"]
     }
-    # trust policy: роль може взяти лише workflow з гілки main цього репозиторію
+    # trust policy: роль може взяти лише workflow з гілки main цього репозиторію.
+    # Нові репозиторії GitHub видають «незмінний» subject з числовими ID власника і репозиторію
+    # (repo:<owner>@<owner_id>/<repo>@<repo_id>:...), тому дозволено обидва формати одного репозиторію.
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repo}:ref:refs/heads/main"]
+      values = compact([
+        "repo:${var.github_repo}:ref:refs/heads/main",
+        var.github_immutable_sub_prefix == "" ? "" : "${var.github_immutable_sub_prefix}:ref:refs/heads/main",
+      ])
     }
   }
 }

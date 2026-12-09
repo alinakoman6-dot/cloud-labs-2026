@@ -17,7 +17,7 @@
 
 REST API дитячих садочків (схема бази з курсу «Бази даних і знань»: садочки, групи, вихованці, батьки, працівники, посади, зарплати, тригери і процедури). Python 3.12, Flask, gunicorn, PyMySQL, Redis.
 
-**Публічна адреса:** _PUBLIC_URL_ ([Swagger UI](_PUBLIC_URL_/apidocs/))
+**Публічна адреса:** http://kindergarten-alb-2101602390.eu-central-1.elb.amazonaws.com ([Swagger UI](http://kindergarten-alb-2101602390.eu-central-1.elb.amazonaws.com/apidocs/))
 
 > Після захисту ресурси видаляються (`terraform destroy`), тому адреса може не відповідати. Розгорнути заново можна командами з розділу [«Розгортання з нуля»](#розгортання-з-нуля).
 
@@ -76,10 +76,10 @@ flowchart LR
 ├── Dockerfile, compose.yaml, .env.example
 ├── bootstrap/              # Terraform: бюджет + S3-бакет для state (створюється першим)
 ├── terraform/              # Terraform Lab 1-2: мережа, SG, ECR, RDS, ECS, ALB, автомасштабування, моніторинг, OIDC
-├── .github/workflows/      # deploy.yml (CD), ci.yml (тести + compose), 
-├── loadtest/               # k6-сценарій, run.sh, результати прогонів
-├── scripts/                # tf.sh (обгортка terraform), metric_images.py (знімки графіків CloudWatch)
-├── tests/                  # юніт-тести і перевірка compose
+├── .github/workflows/      # deploy.yml (CD), ci.yml (тести + compose)
+├── loadtest/               # k6: script.js + run.sh (завд. 2), async.js + queue_demo.sh (черга), results/
+├── scripts/                # tf.sh (обгортка terraform), metric_images.py і metrics_table.py (графіки й таблиці CloudWatch), evidence.sh
+├── tests/                  # юніт-тести, перевірка compose, тести ідемпотентності й застарілості кешу
 ├── docs/                   # звіти Lab 1-2, знімки, теорія
 └── lab3/                   # Lab 3: emulator/, functions/, terraform/, docs/
 ```
@@ -91,6 +91,17 @@ cp .env.example .env          # задати паролі
 docker compose up --build     # API на http://localhost:8000, Swagger: /apidocs/
 docker compose down           # дані MySQL залишаються у volume db_data
 ```
+
+### Основні результати Lab 2 (9 грудня 2026, CloudShell → ALB)
+
+| Що перевіряли | Результат | Деталі |
+|---|---|---|
+| Автомасштабування під k6 (N = 40, 10 хв) | 1 → 2 задачі через 5 хв після старту, 2 → 4 після піку, назад до 1 через ~30 хв; 0 помилок, p95 = 400 мс | [AUTOSCALING.md](docs/AUTOSCALING.md), [LOADTEST.md](docs/LOADTEST.md) |
+| Сповіщення | листи ALARM і OK від SNS на пошту | [ALERTS.md](docs/ALERTS.md) |
+| Кеш Redis (той самий сценарій без кешу і з ним) | −28 % запитів до бази, частка влучань 99.85 %, +14 % пропускної здатності однієї задачі; застарілість списку до 45 с (виміряно 40 с) | [CACHE.md](docs/CACHE.md) |
+| Черга SQS (бонус 6) | 57 295 записів прийнято з `202` (медіана 13 мс), черга до 38 тис., обробники 1 → 3 → 1, повторна доставка після deadlock без дубліката | [QUEUE.md](docs/QUEUE.md) |
+| Idempotency-Key (бонус 7) | повтор повертає ту саму відповідь з `Idempotent-Replayed: true`, 1 запис у базі, інше тіло → `422` | [IDEMPOTENCY.md](docs/IDEMPOTENCY.md) |
+| Розклад (бонус 8) | денна дія підняла мінімум до 2, нічна повернула 1; економія ≈ $4.26/міс | [SCHEDULE.md](docs/SCHEDULE.md) |
 
 ### Розгортання з нуля
 

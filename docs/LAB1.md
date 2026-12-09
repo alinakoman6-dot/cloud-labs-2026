@@ -73,11 +73,11 @@ gh workflow run deploy.yml                                               # пе�
   - `redis-sg`: вхід лише 6379 від `app-sg`.
 - Застосунок публікує лише порт 8000 і лише для ALB.
 
-Знімки: [правила db-sg](img/lab1/06-db-sg.jpg), [RDS без публічної адреси](img/lab1/03-rds.jpg).
+Знімки: [правила db-sg: вхід лише з app-sg на 3306](img/lab1/06-db-sg.jpg), [RDS без публічної адреси](img/lab1/03-rds.jpg).
 
 ## 4. Load balancer (1 б.)
 
-[`alb.tf`](../terraform/alb.tf): `aws_lb.main` (Application Load Balancer у публічних підмережах) → listener :80 → target group `ip` на порт 8000. Health check: `GET /health`, кожні 15 с, 2 успіхи → healthy, 3 невдачі → unhealthy. Балансувальник — єдиний ресурс із публічною адресою. Знімок: [target group, цілі healthy](img/lab1/07-alb-targets.jpg).
+[`alb.tf`](../terraform/alb.tf): `aws_lb.main` (Application Load Balancer у публічних підмережах) → listener :80 → target group `ip` на порт 8000. Health check: `GET /health`, кожні 15 с, 2 успіхи → healthy, 3 невдачі → unhealthy. Балансувальник — єдиний ресурс із публічною адресою. Знімок: [target group і 4 цілі `healthy` (приватні IP задач Fargate)](img/lab1/07-alb-targets.jpg).
 
 ## 5. Continuous deployment з GitHub (2 б.)
 
