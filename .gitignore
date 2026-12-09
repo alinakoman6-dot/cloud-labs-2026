@@ -3,7 +3,7 @@
 *.tfvars
 !*.tfvars.example
 # terraform
-.terraform/
+.terraform
 *.tfstate
 *.tfstate.*
 crash.log
