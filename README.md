@@ -78,7 +78,7 @@ flowchart LR
 ├── terraform/              # Terraform Lab 1-2: мережа, SG, ECR, RDS, ECS, ALB, автомасштабування, моніторинг, OIDC
 ├── .github/workflows/      # deploy.yml (CD), ci.yml (тести + compose)
 ├── loadtest/               # k6: script.js + run.sh (завд. 2), async.js + queue_demo.sh (черга), results/
-├── scripts/                # tf.sh (обгортка terraform), metric_images.py і metrics_table.py (графіки й таблиці CloudWatch), evidence.sh
+├── scripts/                # tf.sh (обгортка terraform), metric_images.py і metrics_table.py (графіки й таблиці CloudWatch), audit_account.sh
 ├── tests/                  # юніт-тести, перевірка compose, тести ідемпотентності й застарілості кешу
 ├── docs/                   # звіти Lab 1-2, знімки, теорія
 └── lab3/                   # Lab 3: emulator/, functions/, terraform/, docs/
@@ -135,7 +135,7 @@ git commit -am "Change welcome message" && git push
 curl -s $URL/ | jq '.version, .message'   # новий хеш і нове повідомлення, без ручних дій
 ```
 
-Результат демонстрації (коміт `61a0425`, нова версія на публічній адресі через ~4 хв) — у [docs/LAB1.md](docs/LAB1.md#5-continuous-deployment-з-github-2-б).
+Результат демонстрації (коміт `0a0b45e`, нова версія на публічній адресі через ~4 хв) — у [docs/LAB1.md](docs/LAB1.md#5-continuous-deployment-з-github-2-б).
 
 ---
 

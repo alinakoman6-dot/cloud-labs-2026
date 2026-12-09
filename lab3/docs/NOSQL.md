@@ -61,7 +61,7 @@ table.query(
 
 ## Перевірка
 
-Скрипт [`lab3/scripts/verify_storage.sh`](../scripts/verify_storage.sh) лише читає дані. Вивід — у [`evidence/storage-check.txt`](evidence/storage-check.txt):
+Скрипт [`lab3/scripts/verify_storage.sh`](../scripts/verify_storage.sh) лише читає дані. Його вивід:
 
 ```text
 ## DynamoDB iot-raw-measurements: сирі вимірювання (ключ розділу sensor_id, ключ сортування measured_at)
@@ -74,7 +74,7 @@ cam-01: 15 записів …
 {"source":"dynamodb","count":2,"items":[{"measured_at":"2026-12-09T16:00:39.175Z","value":0.0,"unit":"lx"}, …]}
 ```
 
-Кількості записів збігаються з кількістю надісланих емулятором повідомлень. Запит історії з `source=dynamodb` повертає ті самі вимірювання, що й з PostgreSQL, у тому самому порядку (див. також [`evidence/history.txt`](evidence/history.txt)).
+Кількості записів збігаються з кількістю надісланих емулятором повідомлень. Запит історії з `source=dynamodb` повертає ті самі вимірювання, що й з PostgreSQL, у тому самому порядку.
 
 ## Висновок: що обрати для потоку телеметрії
 

@@ -7,12 +7,12 @@
 | Вимога | Як виконано |
 |---|---|
 | Робота від IAM-користувача, а не від root | Усі команди (`terraform`, `aws`) виконувались від IAM-користувача `alina-admin` в AWS CloudShell: `aws sts get-caller-identity` → `arn:aws:iam::960976041713:user/alina-admin` ([знімок](img/lab1/00-iam-identity.jpg)). |
-| MFA на root | Увімкнено власницею акаунта (IAM → Security credentials). Перевірка: `aws iam get-account-summary` → `AccountMFAEnabled = 1` ([docs/evidence/00-account.txt](evidence/00-account.txt)). |
+| MFA на root | Увімкнено власницею акаунта (IAM → Security credentials). Перевірка: `aws iam get-account-summary` → `AccountMFAEnabled = 1`. |
 | Бюджет зі сповіщенням — перше в акаунті | Стек [`bootstrap/`](../bootstrap/main.tf): `aws_budgets_budget.monthly` ($15/міс, листи при 50 %, 80 %, 100 % фактичних і 100 % прогнозованих витрат). Створюється першим, разом із S3-бакетом для Terraform state. |
 | Один репозиторій: код, Dockerfile, Terraform, CI/CD, документи | Цей репозиторій. |
 | Секрети не в коді/образі/репозиторії | Пароль RDS генерує і зберігає RDS у Secrets Manager; JWT-ключ і пароль адміністратора API генерує Terraform у Secrets Manager; ECS передає їх у змінні середовища. `.env`, `*.tfvars`, `*.tfstate` — у `.gitignore`. |
 | CI/CD через OIDC | `aws_iam_openid_connect_provider.github` + роль `kindergarten-github-deploy`; у GitHub немає жодних ключів AWS. |
-| Нічого вручну в консолі | Усі ресурси — у Terraform (`bootstrap/`, `terraform/`, `lab3/terraform/`). Консоль використовувалась лише для перегляду і знімків. Перевірка всіх 17 регіонів скриптом [`scripts/audit_account.sh`](../scripts/audit_account.sh) (лише читання): [docs/evidence/07-account-audit.txt](evidence/07-account-audit.txt). Поза Terraform — лише IAM-користувач `alina-admin`, з-під якого запускається Terraform, і службові об'єкти, які AWS створює сам: секрет `rds!db-…` для пароля RDS, IP-адреси ALB і журнал Container Insights. Журнал Container Insights прибирає `scripts/tf.sh destroy`. |
+| Нічого вручну в консолі | Усі ресурси — у Terraform (`bootstrap/`, `terraform/`, `lab3/terraform/`). Консоль використовувалась лише для перегляду і знімків. Перевірка всіх 17 регіонів скриптом [`scripts/audit_account.sh`](../scripts/audit_account.sh) (лише читання): поза `eu-central-1` ресурсів немає. Поза Terraform — лише IAM-користувач `alina-admin`, з-під якого запускається Terraform, і службові об'єкти, які AWS створює сам: секрет `rds!db-…` для пароля RDS, IP-адреси ALB і журнал Container Insights. Журнал Container Insights прибирає `scripts/tf.sh destroy`. |
 
 ## 1. Застосунок у контейнері (2 б.)
 
@@ -84,21 +84,19 @@ gh workflow run deploy.yml                                               # пе�
 
 [`deploy.yml`](../.github/workflows/deploy.yml): push у `main` (зміни коду) → тести → OIDC-вхід (`aws-actions/configure-aws-credentials`, `role-to-assume`) → `docker build` → push у ECR з тегом = `github.sha` → нові ревізії task definition (API + worker) → `update-service` → очікування стабільності → smoke-тест: `GET /` на публічній адресі повертає `version == github.sha`.
 
-**Демонстрація (9 грудня 2026).** Змінено лише текст `message` в [`app/routes/health.py`](../app/routes/health.py) і зроблено `git push` у `main` (коміт `61a0425`). Більше нічого вручну не виконувалось.
+**Демонстрація (9 грудня 2026).** Змінено лише текст `message` в [`app/routes/health.py`](../app/routes/health.py) і зроблено `git push` у `main` (коміт `0a0b45e`). Більше нічого вручну не виконувалось.
 
 | | До | Після |
 |---|---|---|
-| Час (UTC) | 20:33:28 | 20:37:42 (через ~4 хв після push) |
-| `version` на `GET /` | `dfef974…` | `61a0425518f3…` (= SHA нового коміту) |
-| `message` | `Kindergarten REST API is running in AWS ECS Fargate` | `Kindergarten REST API v2: deployed automatically by GitHub Actions (CD demo)` |
+| Час (UTC) | 22:57:01 | 23:01:28 (через ~4 хв після push) |
+| `version` на `GET /` | `81da571…` | `0a0b45eb300b…` (= SHA нового коміту) |
+| `message` | `Kindergarten REST API v2: deployed automatically by GitHub Actions (CD demo)` | `Kindergarten REST API v3: deployed automatically by GitHub Actions (CD demo)` |
 
-Workflow `deploy` #4 запустився автоматично на push: `test` за 15 с, `deploy` за 3 хв 41 с (збірка, push в ECR, rolling update ECS, smoke test).
+Workflow `deploy` #6 запустився автоматично на push: `test` за 28 с, `deploy` за 3 хв 40 с (збірка, push в ECR, rolling update ECS, smoke test).
 
 ![Запуск deploy у GitHub Actions](img/lab1/10-cd-demo-actions-run.jpg)
 
 ![Нова версія на публічній адресі](img/lab1/09-cd-demo-new-version.jpg)
-
-Попередній ручний запуск того самого workflow (перше розгортання образу): [знімок](img/lab1/08-deploy-run.jpg).
 
 ## Бонусні завдання
 

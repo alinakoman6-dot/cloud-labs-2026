@@ -63,7 +63,7 @@ sequenceDiagram
 
 ## Перевірка
 
-Під час прогону емулятора камера `cam-01` завантажила 15 знімків (PNG, кожен до 1 МБ). Скрипт [`lab3/scripts/verify_storage.sh`](../scripts/verify_storage.sh) перевіряє сховище в хмарі і лише читає дані. Вивід — у [`evidence/storage-check.txt`](evidence/storage-check.txt); підпис, сесійний токен і ключ у ньому замасковано:
+Під час прогону емулятора камера `cam-01` завантажила 15 знімків (PNG, кожен до 1 МБ). Скрипт [`lab3/scripts/verify_storage.sh`](../scripts/verify_storage.sh) перевіряє сховище в хмарі і лише читає дані. Його вивід (підпис, сесійний токен і ключ замасковано):
 
 ```text
 ## S3 iot-camera-images-960976041713: знімки камери
