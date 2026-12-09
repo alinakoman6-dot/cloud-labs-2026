@@ -27,7 +27,15 @@ case "$CMD" in
     TAG=${IMAGE_TAG:-${TAG:-bootstrap}}
     [ "$TAG" = "None" ] && TAG=bootstrap
     echo "image_tag=${TAG}"
-    terraform "$CMD" -var "image_tag=${TAG}" "$@" ;;
+    terraform "$CMD" -var "image_tag=${TAG}" "$@"
+    if [ "$CMD" = "destroy" ]; then
+      # Container Insights створює цей журнал сам (не через Terraform), тому прибираємо його окремо
+      CI_LOG=/aws/ecs/containerinsights/kindergarten-cluster/performance
+      if aws logs describe-log-groups --region "$REGION" --log-group-name-prefix "$CI_LOG" \
+           --query 'length(logGroups)' --output text | grep -qv '^0$'; then
+        aws logs delete-log-group --region "$REGION" --log-group-name "$CI_LOG" && echo "deleted log group $CI_LOG"
+      fi
+    fi ;;
   *)
     terraform "$CMD" "$@" ;;
 esac
