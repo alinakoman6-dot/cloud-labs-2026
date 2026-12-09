@@ -18,7 +18,7 @@ def index():
     return jsonify(
         service="kindergarten-api",
         version=Config.APP_VERSION,
-        message="Kindergarten REST API is running in AWS ECS Fargate",
+        message="Kindergarten REST API v2: deployed automatically by GitHub Actions (CD demo)",
         docs="/apidocs/",
     )
 
