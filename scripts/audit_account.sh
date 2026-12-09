@@ -30,13 +30,13 @@ for r in $REGIONS; do
     q elasticache describe-cache-clusters --region "$r" --query 'CacheClusters[].[`elasticache`,CacheClusterId]'
     q secretsmanager list-secrets --region "$r" --query 'SecretList[].[`secret`,Name]'
     q logs describe-log-groups --region "$r" --query 'logGroups[].[`log`,logGroupName,storedBytes]'
-    q cloudwatch list-dashboards --region "$r" --query 'DashboardEntries[].[`dashboard`,DashboardName]'
     q sns list-topics --region "$r" --query 'Topics[].[`sns`,TopicArn]'
   )
   [ -n "$out" ] && { echo "## $r"; echo "$out"; }
 done
 
 echo "## global"
+q cloudwatch list-dashboards --query 'DashboardEntries[].[`dashboard`,DashboardName]'   # дашборди глобальні
 q s3api list-buckets --query 'Buckets[].[`s3`,Name]'
 q iam list-users --query 'Users[].[`iam-user`,UserName]'
 q iam list-roles --query 'Roles[?!starts_with(Path,`/aws-service-role/`) && !starts_with(Path,`/service-role/`)].[`iam-role`,RoleName]'

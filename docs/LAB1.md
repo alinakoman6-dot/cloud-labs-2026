@@ -7,12 +7,12 @@
 | Вимога | Як виконано |
 |---|---|
 | Робота від IAM-користувача, а не від root | Усі команди (`terraform`, `aws`) виконувались від IAM-користувача `alina-admin` в AWS CloudShell: `aws sts get-caller-identity` → `arn:aws:iam::960976041713:user/alina-admin` ([знімок](img/lab1/00-iam-identity.jpg)). |
-| MFA на root | Увімкнено власницею акаунта (IAM → Security credentials). |
+| MFA на root | Увімкнено власницею акаунта (IAM → Security credentials). Перевірка: `aws iam get-account-summary` → `AccountMFAEnabled = 1` ([docs/evidence/00-account.txt](evidence/00-account.txt)). |
 | Бюджет зі сповіщенням — перше в акаунті | Стек [`bootstrap/`](../bootstrap/main.tf): `aws_budgets_budget.monthly` ($15/міс, листи при 50 %, 80 %, 100 % фактичних і 100 % прогнозованих витрат). Створюється першим, разом із S3-бакетом для Terraform state. |
 | Один репозиторій: код, Dockerfile, Terraform, CI/CD, документи | Цей репозиторій. |
 | Секрети не в коді/образі/репозиторії | Пароль RDS генерує і зберігає RDS у Secrets Manager; JWT-ключ і пароль адміністратора API генерує Terraform у Secrets Manager; ECS передає їх у змінні середовища. `.env`, `*.tfvars`, `*.tfstate` — у `.gitignore`. |
 | CI/CD через OIDC | `aws_iam_openid_connect_provider.github` + роль `kindergarten-github-deploy`; у GitHub немає жодних ключів AWS. |
-| Нічого вручну в консолі | Усі ресурси — у Terraform (`bootstrap/`, `terraform/`, `lab3/terraform/`). Консоль використовувалась лише для перегляду і знімків. |
+| Нічого вручну в консолі | Усі ресурси — у Terraform (`bootstrap/`, `terraform/`, `lab3/terraform/`). Консоль використовувалась лише для перегляду і знімків. Перевірка всіх 17 регіонів скриптом [`scripts/audit_account.sh`](../scripts/audit_account.sh) (лише читання): [docs/evidence/07-account-audit.txt](evidence/07-account-audit.txt). Поза Terraform — лише IAM-користувач `alina-admin`, з-під якого запускається Terraform, і службові об'єкти, які AWS створює сам: секрет `rds!db-…` для пароля RDS, IP-адреси ALB і журнал Container Insights. Журнал Container Insights прибирає `scripts/tf.sh destroy`. |
 
 ## 1. Застосунок у контейнері (2 б.)
 
@@ -25,9 +25,10 @@
 - **[`compose.yaml`](../compose.yaml)** піднімає застосунок разом із MySQL 8.4 і Redis однією командою:
 
   ```bash
-  cp .env.example .env    # змінити паролі
   docker compose up --build
   ```
+
+  Файл `.env` не обов'язковий. Без нього діють локальні значення `local-dev-*`, які працюють лише на цьому комп'ютері. Власні паролі можна задати так: `cp .env.example .env`. Хмарні секрети з цими значеннями не пов'язані: їх генерує Terraform у Secrets Manager.
 
   Дані MySQL лежать в іменованому volume `db_data` і переживають `docker compose down` (видаляються лише `docker compose down -v`). Порт бази назовні не публікується.
 - **Перевірка автоматизована** у [`ci.yml`](../.github/workflows/ci.yml): `docker compose up --wait` → створення запису через API → `docker compose down` → `up` → запис на місці → `id -u` у контейнері ≠ 0. Результат запуску: [Actions → ci](https://github.com/alinakoman6-dot/cloud-labs-2026/actions/workflows/ci.yml).
