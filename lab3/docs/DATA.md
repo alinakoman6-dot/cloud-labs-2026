@@ -118,6 +118,22 @@ lab3/scripts/history.sh temp-01 3 rds 30     # датчик, limit, джерел
 - Драйвер — чистий Python `pg8000`, тож пакет не потребує нативних бібліотек.
 - З'єднання створюється **поза обробником** (модуль `common/db.py`) і перевикористовується між викликами в тому самому середовищі виконання. Після помилки воно закривається й відкривається заново.
 
+Перевірка після `terraform apply` (10 грудня 2026):
+
+```text
+$ aws lambda get-function-configuration --function-name <f> --query 'Environment.Variables' | jq -c keys
+iot-processor: ["DB_HOST","DB_NAME","DB_PORT","DB_USER","RAW_TABLE"]
+iot-history:   ["DB_HOST","DB_NAME","DB_PORT","DB_USER","DOWNLOAD_URL_TTL","IMAGES_BUCKET","RAW_TABLE"]
+iot-migrate:   ["DB_AUTH","DB_HOST","DB_NAME","DB_PORT","DB_USER"]
+
+$ aws rds describe-db-instances --db-instance-identifier iot-postgres --query 'DBInstances[0].IAMDatabaseAuthenticationEnabled'
+true
+$ terraform output migration_result      # iam_users = ["iot_reader", "iot_writer"]
+
+POST /measurements  -> {"status": "accepted", ...}                       # processor записує як iot_writer
+GET  /sensors/temp-01/history?... -> {"source":"rds","count":1,"items":[{"measured_at":"2026-12-10T16:11:19.000Z","value":22.1}]}   # history читає як iot_reader
+```
+
 ## Чому кількість одночасних з'єднань — обмеження для serverless
 
 - Кожен одночасний екземпляр функції — окреме середовище виконання зі **своїм** з'єднанням до бази. Lambda масштабується до сотень і тисяч екземплярів за секунди, а PostgreSQL на `db.t4g.micro` має `max_connections` ≈ 80. Кожне з'єднання — окремий процес PostgreSQL з кількома МБ пам'яті.
