@@ -7,13 +7,14 @@ data "archive_file" "fn" {
 }
 
 locals {
+  # Пароля бази в змінних середовища немає: processor і history входять через IAM-автентифікацію RDS
+  # (короткоживучий токен, підписаний роллю функції), migrate отримує пароль адміністратора в тілі виклику.
   db_env = {
-    DB_HOST     = aws_db_instance.main.address
-    DB_PORT     = tostring(aws_db_instance.main.port)
-    DB_NAME     = aws_db_instance.main.db_name
-    DB_USER     = aws_db_instance.main.username
-    DB_PASSWORD = random_password.db.result
+    DB_HOST = aws_db_instance.main.address
+    DB_PORT = tostring(aws_db_instance.main.port)
+    DB_NAME = aws_db_instance.main.db_name
   }
+  db_user_arn = "arn:aws:rds-db:${var.aws_region}:${local.account_id}:dbuser:${aws_db_instance.main.resource_id}"
 }
 
 data "aws_iam_policy_document" "lambda_assume" {
@@ -46,6 +47,8 @@ resource "aws_iam_role_policy" "processor" {
       { Effect = "Allow", Action = ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes", "sqs:ChangeMessageVisibility"],
       Resource = aws_sqs_queue.measurements.arn },
       { Effect = "Allow", Action = ["dynamodb:PutItem"], Resource = aws_dynamodb_table.raw.arn },
+      # вхід у PostgreSQL IAM-токеном лише як користувач iot_writer
+      { Effect = "Allow", Action = ["rds-db:connect"], Resource = "${local.db_user_arn}/iot_writer" },
     ]
   })
 }
@@ -69,6 +72,8 @@ resource "aws_iam_role_policy" "history" {
       { Effect = "Allow", Action = ["dynamodb:Query"], Resource = aws_dynamodb_table.raw.arn },
       # підписаний URL діє з правами того, хто його підписав, — тому роль має право читати знімки
       { Effect = "Allow", Action = ["s3:GetObject"], Resource = "${aws_s3_bucket.images.arn}/camera/*" },
+      # вхід у PostgreSQL IAM-токеном лише як користувач iot_reader (тільки читання)
+      { Effect = "Allow", Action = ["rds-db:connect"], Resource = "${local.db_user_arn}/iot_reader" },
     ]
   })
 }
@@ -126,9 +131,10 @@ resource "aws_lambda_function" "processor" {
     security_group_ids = [aws_security_group.lambda.id]
   }
   environment {
-    variables = merge(local.db_env, { RAW_TABLE = aws_dynamodb_table.raw.name })
+    variables = merge(local.db_env, { DB_USER = "iot_writer", RAW_TABLE = aws_dynamodb_table.raw.name })
   }
-  depends_on = [aws_cloudwatch_log_group.fn, aws_iam_role_policy_attachment.processor_vpc]
+  # користувач iot_writer створюється функцією migrate
+  depends_on = [aws_cloudwatch_log_group.fn, aws_iam_role_policy_attachment.processor_vpc, aws_lambda_invocation.migrate]
 }
 
 # Тригер: нові повідомлення в черзі
@@ -162,12 +168,13 @@ resource "aws_lambda_function" "history" {
   }
   environment {
     variables = merge(local.db_env, {
+      DB_USER          = "iot_reader"
       RAW_TABLE        = aws_dynamodb_table.raw.name
       IMAGES_BUCKET    = aws_s3_bucket.images.bucket
       DOWNLOAD_URL_TTL = "600"
     })
   }
-  depends_on = [aws_cloudwatch_log_group.fn, aws_iam_role_policy_attachment.history_vpc]
+  depends_on = [aws_cloudwatch_log_group.fn, aws_iam_role_policy_attachment.history_vpc, aws_lambda_invocation.migrate]
 }
 
 resource "aws_lambda_function" "upload_url" {
@@ -202,14 +209,22 @@ resource "aws_lambda_function" "migrate" {
     security_group_ids = [aws_security_group.lambda.id]
   }
   environment {
-    variables = local.db_env
+    variables = merge(local.db_env, { DB_USER = aws_db_instance.main.username, DB_AUTH = "password" })
   }
   depends_on = [aws_cloudwatch_log_group.fn, aws_iam_role_policy_attachment.migrate_vpc]
 }
 
 # Схема БД створюється під час apply (і перезапускається при зміні schema.sql)
+# Пароль адміністратора передається в тілі виклику (у налаштуваннях функції його не видно);
+# у state Terraform він і так є, бо Terraform створює RDS.
 resource "aws_lambda_invocation" "migrate" {
   function_name = aws_lambda_function.migrate.function_name
-  input         = jsonencode({ trigger = filesha256("${path.module}/../functions/common/schema.sql") })
-  depends_on    = [aws_db_instance.main]
+  input = jsonencode({
+    trigger = sha256(join("", [
+      filesha256("${path.module}/../functions/common/schema.sql"),
+      filesha256("${path.module}/../functions/migrate/handler.py"),
+    ]))
+    master_password = random_password.db.result
+  })
+  depends_on = [aws_db_instance.main]
 }

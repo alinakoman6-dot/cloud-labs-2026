@@ -19,7 +19,9 @@ resource "aws_db_instance" "main" {
   storage_encrypted       = true
   db_name                 = "telemetry"
   username                = "iot_admin"
-  password                = random_password.db.result # передається функціям змінною середовища (див. docs/DATA.md)
+  password                = random_password.db.result # лише для адміністратора (migrate); функції входять IAM-токеном
+  # IAM-автентифікація: processor і history підключаються без пароля (docs/DATA.md)
+  iam_database_authentication_enabled = true
   db_subnet_group_name    = aws_db_subnet_group.main.name
   vpc_security_group_ids  = [aws_security_group.db.id]
   publicly_accessible     = false
